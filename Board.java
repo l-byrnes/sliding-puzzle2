@@ -1,10 +1,9 @@
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Scanner;
 
 public class Board {
     int[][] board;
-    ArrayList<Integer> zero = new ArrayList<>(2);
+    int[] zero = new int[2];
     Scanner scanner = new Scanner(System.in);
 
     public Board(int size) {
@@ -13,8 +12,6 @@ public class Board {
     }
 
     public void createBoard(int size) {
-        int count = 0;
-        // create arraylist
         ArrayList<Integer> numbers = new ArrayList<>();
         for (int i = 0; i < size * size; i++) {
             numbers.add(i);
@@ -24,8 +21,8 @@ public class Board {
                 int randomNum = (int) (Math.random() * (numbers.size() - 1));
                 board[row][col] = numbers.get(randomNum);
                 if (numbers.get(randomNum) == 0) {
-                    zero.set(0, row);
-                    zero.set(1, col);
+                    zero[0] = row;
+                    zero[1] = col;
                 }
                 numbers.remove(randomNum);
             }
@@ -56,81 +53,84 @@ public class Board {
         int col = location[1];
         // check where 0 is
 
-        // ArrayList<Integer> locOfZero = new ArrayList<>();
-        // for (int i = 0; i < board.length; i++) {
-        //     for (int j = 0; j < board[i].length; j++) {
-        //         if (board[i][j] == 0) {
-        //             locOfZero.add(i);
-        //             locOfZero.add(j);
-        //             break;
-        //         }
-        //     }
-        // }
-
         // check if 0 is on an edge
         boolean topEdge = false;
         boolean bottomEdge = false;
         boolean leftEdge = false;
         boolean rightEdge = false;
-        if (zero.get(0) == 0) {
-            System.out.println("top edge");
+        if (zero[0] == 0) {
             topEdge = true;
-        } else if (zero.get(0) == board.length - 1) {
-            System.out.println("bottom edge");
+        } else if (zero[0] == board.length - 1) {
             bottomEdge = true;
         }
-        if (zero.get(1) == 0) {
-            System.out.println("left edge");
+        if (zero[1] == 0) {
             leftEdge = true;
-        } else if (zero.get(1) == board.length - 1) {
-            System.out.println("right edge");
+        } else if (zero[1] == board.length - 1) {
             rightEdge = true;
         }
         // if same row
         if (leftEdge) {
             // change j to 1 and put the add and sub out of parentheses
-            if (row == zero.get(0) && (col == zero.get(1) + 1)) {
-                System.out.println("returing true 1");
+            if (row == zero[0] && (col == zero[1] + 1)) {
                 return true;
             }
         } else if (rightEdge) {
-            if (row == zero.get(0) && (col == zero.get(1) - 1)) {
-                System.out.println("returing true 2");
+            if (row == zero[0] && (col == zero[1] - 1)) {
                 return true;
             }
         } else {
-            if (row == zero.get(0) && ((col == zero.get(1) - 1) || (col == zero.get(1) + 1))) {
-                System.out.println("returing true 3");
+            if (row == zero[0] && ((col == zero[1] - 1) || (col == zero[1] + 1))) {
                 return true;
             }
         }
         // if same col
         if (topEdge) {
-            if (col == zero.get(1) && (row == zero.get(0) + 1)) {
-                System.out.println("returing true 4");
+            if (col == zero[1] && (row == zero[0] + 1)) {
                 return true;
             }
         } else if (bottomEdge) {
-            if (col == zero.get(1) && (row == zero.get(0) - 1)) {
-                System.out.println("returing true 5");
+            if (col == zero[1] && (row == zero[0] - 1)) {
                 return true;
             }
         } else {
-            if (col == zero.get(1) && ((row == zero.get(0) - 1) || (row == zero.get(0) + 1))) {
-                System.out.println("returing true 6");
+            if (col == zero[1] && ((row == zero[0] - 1) || (row == zero[0] + 1))) {
                 return true;
             }
         }
         System.out.println("cant move tile there");
         return false;
-
     }
 
-    public void slideTile() {
-        // loc of 0 to temp
-        // loc of int to 0
-        // loc of temp to int
-        
+    public void slideTile(int[] location) {
+        board[zero[0]][zero[1]] = board[location[0]][location[1]];
+        board[location[0]][location[1]] = 0;
+        zero[0] = location[0];
+        zero[1] = location[1];
+        printBoard();
+    }
+
+    public boolean checkIfSolved() {
+        int count = 1;
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board[0].length; col++) {
+                if (!(row == board.length - 1 && col == board[0].length - 1) && !(board[row][col] == count)) {
+                    return false;
+                }
+                count++;
+            }
+        }
+
+        return true;
+    }
+
+    public static int[] findStats(ArrayList<Integer> paramTotalMoves, int gamesPlayed){
+        int totalMoves = 0;
+        for(int i = 0; i<paramTotalMoves.size(); i++){
+            totalMoves += paramTotalMoves.get(i);
+        }
+        int avg = totalMoves/gamesPlayed;
+        int[] stats = {totalMoves, avg};
+        return stats;
     }
 
 }
